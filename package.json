@@ -1,0 +1,27 @@
+{
+  "name": "oddspulse-x402",
+  "version": "1.0.0",
+  "description": "Real-time prediction market CLOB slippage, Dutch-book arbitrage, Kalshi cross-venue & resolution-bond APY oracle. Free quick scan + $0.015 Base USDC x402 API, MCP server & $29 Quant Arb Kit.",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "oddspulse-x402": "bin/cli.mjs"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/verify.mjs"
+  },
+  "keywords": [
+    "polymarket",
+    "prediction-market",
+    "arbitrage",
+    "clob-slippage",
+    "kalshi",
+    "resolution-bond",
+    "kelly-criterion",
+    "x402",
+    "mcp",
+    "base-usdc"
+  ],
+  "license": "MIT"
+}
