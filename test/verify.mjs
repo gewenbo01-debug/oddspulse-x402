@@ -168,6 +168,12 @@ async function runTests() {
     assert.equal(rDisc.status, 200);
     const disc = await rDisc.json();
     assert.equal(disc.accepts[0].amount, "15000");
+
+    const rOa = await fetch(`${base}/openapi.json`);
+    assert.equal(rOa.status, 200);
+    const oa = await rOa.json();
+    assert.ok(oa.info["x-guidance"]);
+    assert.ok(oa.paths["/api/market-audit"].get["x-payment-info"]);
   } finally {
     srv.close();
   }
