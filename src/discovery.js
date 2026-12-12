@@ -32,9 +32,12 @@ export function buildX402Discovery(baseUrl = CANONICAL_URL) {
     resources: [
       `${baseUrl}/api/market-audit`,
       `${baseUrl}/api/arb-scan`,
-      `${baseUrl}/api/market-quick`,
-      `${baseUrl}/api/sample/market-audit`,
     ],
+    endpoints: [
+      { path: "/api/market-audit", method: "GET", priceUsd: "0.015", amountAtomic: PRICING.marketAuditAtomic },
+      { path: "/api/arb-scan", method: "GET", priceUsd: "0.01", amountAtomic: PRICING.arbScanAtomic },
+    ],
+    freeEndpoints: ["/api/health", "/api/sample/market-audit", "/api/market-quick", "/api/kit-manifest", "/mcp"],
     sampleUrl: `${baseUrl}/api/sample/market-audit?slug=will-zohran-mamdani-be-time-person-of-the-year-2026&tradeSizeUsd=2500`,
     accepts: paidChallenge.accepts,
     extensions: paidChallenge.extensions,
@@ -101,65 +104,146 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
       version: SERVICE_VERSION,
       description:
         "Zero-API-key prediction market CLOB orderbook slippage, Dutch-book arbitrage, Kalshi cross-venue & resolution-bond APY oracle.",
+      "x-guidance":
+        "Use FREE GET /api/sample/market-audit or GET /api/market-quick first. Use PAID GET/POST /api/market-audit ($0.015 Base USDC) or GET/POST /api/arb-scan ($0.01 Base USDC) via x402.",
+      contact: {
+        name: "Psyverse (gewenbo.eth)",
+        url: PAYMENT_PORTAL,
+        email: "libertarianweb3@gmail.com",
+      },
     },
     servers: [{ url: baseUrl }],
     paths: {
       "/api/health": {
-        get: { summary: "Health check", responses: { 200: { description: "Service healthy" } } },
+        get: {
+          operationId: "healthCheck",
+          summary: "Health check",
+          security: [],
+          responses: { 200: { description: "Service healthy", content: { "application/json": { schema: { type: "object" } } } } },
+        },
       },
       "/api/sample/market-audit": {
         get: {
+          operationId: "sampleMarketAudit",
           summary: "Free live sample market execution & bond report",
+          security: [],
           parameters: [
             { name: "slug", in: "query", schema: { type: "string" } },
             { name: "tradeSizeUsd", in: "query", schema: { type: "number", default: 2500 } },
           ],
-          responses: { 200: { description: "Live market execution telemetry" } },
+          responses: { 200: { description: "Live market execution telemetry", content: { "application/json": { schema: { type: "object" } } } } },
         },
       },
       "/api/market-quick": {
         get: {
+          operationId: "marketQuickCheck",
           summary: "Free market slippage & execution check",
+          security: [],
           parameters: [
             { name: "slug", in: "query", schema: { type: "string" } },
             { name: "tradeSizeUsd", in: "query", schema: { type: "number", default: 2500 } },
             { name: "side", in: "query", schema: { type: "string", default: "yes" } },
           ],
-          responses: { 200: { description: "Market execution verdict" } },
+          responses: { 200: { description: "Market execution verdict", content: { "application/json": { schema: { type: "object" } } } } },
         },
       },
       "/api/market-audit": {
         get: {
+          operationId: "marketAuditGet",
           summary: "Paid ($0.015 Base USDC x402) Full CLOB Depth, Kalshi Match & Kelly Audit",
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.015", currency: "USD" },
+          },
           parameters: [
-            { name: "slug", in: "query", schema: { type: "string" } },
+            { name: "slug", in: "query", schema: { type: "string", default: "will-zohran-mamdani-be-time-person-of-the-year-2026" } },
             { name: "tradeSizeUsd", in: "query", schema: { type: "number", default: 2500 } },
             { name: "side", in: "query", schema: { type: "string", default: "yes" } },
           ],
           responses: {
-            200: { description: "Full quantitative audit" },
+            200: { description: "Full quantitative audit", content: { "application/json": { schema: { type: "object" } } } },
             402: { description: "x402 Payment Required ($0.015 Base USDC)" },
           },
         },
         post: {
+          operationId: "marketAuditPost",
           summary: "Paid ($0.015 Base USDC x402) Full CLOB Depth, Kalshi Match & Kelly Audit (POST)",
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.015", currency: "USD" },
+          },
+          requestBody: {
+            required: false,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    slug: { type: "string", default: "will-zohran-mamdani-be-time-person-of-the-year-2026" },
+                    tradeSizeUsd: { type: "number", default: 2500 },
+                    side: { type: "string", enum: ["yes", "no"], default: "yes" },
+                  },
+                },
+              },
+            },
+          },
           responses: {
-            200: { description: "Full quantitative audit" },
+            200: { description: "Full quantitative audit", content: { "application/json": { schema: { type: "object" } } } },
             402: { description: "x402 Payment Required ($0.015 Base USDC)" },
           },
         },
       },
       "/api/arb-scan": {
         get: {
+          operationId: "arbScanGet",
           summary: "Paid ($0.01 Base USDC x402) Multi-Outcome Dutch-Book & Resolution Bond Scanner",
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.01", currency: "USD" },
+          },
           parameters: [
             { name: "limit", in: "query", schema: { type: "integer", default: 15 } },
             { name: "maxDays", in: "query", schema: { type: "number", default: 60 } },
           ],
           responses: {
-            200: { description: "Ranked arbitrage & resolution bond opportunities" },
+            200: { description: "Ranked arbitrage & resolution bond opportunities", content: { "application/json": { schema: { type: "object" } } } },
             402: { description: "x402 Payment Required ($0.01 Base USDC)" },
           },
+        },
+        post: {
+          operationId: "arbScanPost",
+          summary: "Paid ($0.01 Base USDC x402) Multi-Outcome Dutch-Book & Resolution Bond Scanner (POST)",
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.01", currency: "USD" },
+          },
+          requestBody: {
+            required: false,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    limit: { type: "integer", default: 15 },
+                    maxDays: { type: "number", default: 60 },
+                    minVolumeUsd: { type: "number", default: 5000 },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            200: { description: "Ranked arbitrage & resolution bond opportunities", content: { "application/json": { schema: { type: "object" } } } },
+            402: { description: "x402 Payment Required ($0.01 Base USDC)" },
+          },
+        },
+      },
+      "/mcp": {
+        post: {
+          operationId: "mcpRpc",
+          summary: "Streamable HTTP MCP server endpoint",
+          security: [],
+          responses: { 200: { description: "JSON-RPC 2.0 MCP response", content: { "application/json": { schema: { type: "object" } } } } },
         },
       },
     },
