@@ -1,5 +1,7 @@
 # OddsPulse x402 · Prediction Market CLOB Slippage & Arbitrage Oracle
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gewenbo01-debug-oddspulse-x402-f7afa12f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gewenbo01-debug-oddspulse-x402-f7afa12f)
+
 Real-time Polymarket L2 CLOB slippage simulator, multi-outcome Dutch-book overround scanner, Kalshi cross-venue matcher, fractional Kelly sizing, and short-dated resolution-bond APY screener.
 
 ## Links
